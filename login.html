@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion — BankAcademia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .demo-info {
+            background: var(--gold-dim);
+            border: 1px solid var(--gold-border);
+            border-radius: var(--radius);
+            padding: 14px 18px;
+            margin-bottom: 24px;
+        }
+        .demo-info p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.7; }
+        .demo-info strong { color: var(--gold); }
+        .input-wrapper { position: relative; }
+        .input-icon {
+            position: absolute;
+            left: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-faint);
+            font-size: 1rem;
+            pointer-events: none;
+        }
+        .input-wrapper .form-control { padding-left: 40px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container navbar">
+        <a href="index.html" class="logo"><span class="logo-icon">📚</span> BankAcademia</a>
+        <div class="nav-links">
+            <a href="documents.html">Catalogue</a>
+            <a href="register.html" class="btn btn-primary btn-sm">Inscription</a>
+        </div>
+    </div>
+</header>
+
+<main class="auth-page">
+    <div class="auth-card">
+        <div class="auth-icon">🔐</div>
+        <h2 class="text-center mb-1">Bon retour</h2>
+        <p class="text-center text-muted mb-3" style="font-size:.9rem;">Accédez à votre espace étudiant</p>
+
+        <div class="demo-info">
+            <p>
+                <strong>Admin :</strong> admin@univ.fr / admin<br>
+                <strong>Étudiant :</strong> etu@univ.fr / etu<br>
+                <strong>Professeur :</strong> prof@univ.fr / prof
+            </p>
+        </div>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="email">Adresse email</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">✉</span>
+                    <input type="email" id="email" class="form-control" required placeholder="vous@univ.fr">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" id="password" class="form-control" required placeholder="••••••••">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;" id="submit-btn">
+                Se connecter
+            </button>
+        </form>
+
+        <div class="or-divider">ou</div>
+
+        <div class="text-center">
+            <p class="text-muted text-sm">Pas encore de compte ?
+                <a href="register.html" class="text-gold" style="font-weight:600;">Créer un compte →</a>
+            </p>
+        </div>
+    </div>
+</main>
+
+<script src="data.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (getCurrentUser()) window.location.href = 'dashboard.html';
+
+        document.getElementById('login-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            btn.textContent = 'Connexion…';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                if (login(email, password)) {
+                    showToast('Connexion réussie !');
+                    setTimeout(() => {
+                        window.location.href = getCurrentUser().role === 'admin' ? 'admin.html' : 'dashboard.html';
+                    }, 900);
+                } else {
+                    showToast('Email ou mot de passe incorrect.', true);
+                    btn.textContent = 'Se connecter';
+                    btn.disabled = false;
+                }
+            }, 600);
+        });
+    });
+</script>
+</body>
+</html>

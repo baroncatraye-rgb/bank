@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription — BankAcademia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .perks {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+        .perk {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .perk-check {
+            width: 20px; height: 20px;
+            background: var(--success-bg);
+            border: 1px solid rgba(74,222,128,0.3);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem;
+            color: var(--success);
+            flex-shrink: 0;
+        }
+        .input-wrapper { position: relative; }
+        .input-icon {
+            position: absolute; left: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-faint); font-size: 1rem; pointer-events: none;
+        }
+        .input-wrapper .form-control { padding-left: 40px; }
+        .strength-bar {
+            height: 3px;
+            background: var(--border);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .strength-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.3s, background 0.3s;
+            width: 0%;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container navbar">
+        <a href="index.html" class="logo"><span class="logo-icon">📚</span> BankAcademia</a>
+        <div class="nav-links">
+            <a href="documents.html">Catalogue</a>
+            <a href="login.html" class="btn btn-ghost btn-sm">Connexion</a>
+        </div>
+    </div>
+</header>
+
+<main class="auth-page">
+    <div class="auth-card" style="max-width:480px;">
+        <div class="auth-icon">🎓</div>
+        <h2 class="text-center mb-1">Rejoignez la communauté</h2>
+        <p class="text-center text-muted mb-3" style="font-size:.9rem;">Gratuit, pour toujours.</p>
+
+        <div class="perks">
+            <div class="perk"><div class="perk-check">✓</div>Accès à plus de 1 200 ressources universitaires</div>
+            <div class="perk"><div class="perk-check">✓</div>Partagez vos documents et aidez la communauté</div>
+            <div class="perk"><div class="perk-check">✓</div>Suivez vos contributions depuis votre tableau de bord</div>
+        </div>
+
+        <form id="register-form">
+            <div class="form-group">
+                <label for="name">Nom complet</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">👤</span>
+                    <input type="text" id="name" class="form-control" required placeholder="Jean Dupont">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="email">Adresse email universitaire</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">✉</span>
+                    <input type="email" id="email" class="form-control" required placeholder="jean@univ.fr">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" id="password" class="form-control" required placeholder="Minimum 6 caractères" minlength="6">
+                </div>
+                <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px;" id="submit-btn">
+                Créer mon compte gratuitement
+            </button>
+        </form>
+
+        <div class="or-divider">ou</div>
+
+        <div class="text-center">
+            <p class="text-muted text-sm">Déjà inscrit ?
+                <a href="login.html" class="text-gold" style="font-weight:600;">Se connecter →</a>
+            </p>
+        </div>
+    </div>
+</main>
+
+<script src="data.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (getCurrentUser()) window.location.href = 'dashboard.html';
+
+        // Password strength indicator
+        document.getElementById('password').addEventListener('input', e => {
+            const val = e.target.value;
+            const fill = document.getElementById('strength-fill');
+            let pct = 0, color = 'var(--danger)';
+            if (val.length >= 4) { pct = 33; }
+            if (val.length >= 7) { pct = 66; color = 'var(--warning)'; }
+            if (val.length >= 10 && /[A-Z]/.test(val) && /[0-9]/.test(val)) { pct = 100; color = 'var(--success)'; }
+            else if (val.length >= 8) { pct = Math.max(pct, 80); }
+            fill.style.width = pct + '%';
+            fill.style.background = color;
+        });
+
+        document.getElementById('register-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            btn.textContent = 'Création en cours…';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+
+                if (register(name, email, password)) {
+                    showToast('Compte créé avec succès ! Bienvenue 🎉');
+                    setTimeout(() => window.location.href = 'dashboard.html', 1000);
+                } else {
+                    showToast('Cet email est déjà utilisé.', true);
+                    btn.textContent = 'Créer mon compte gratuitement';
+                    btn.disabled = false;
+                }
+            }, 700);
+        });
+    });
+</script>
+</body>
+</html>

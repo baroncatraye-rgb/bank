@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalogue — BankAcademia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .page-hero {
+            background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 42px 0 30px;
+        }
+        .page-hero h1 { font-size: 2rem; margin-bottom: 6px; }
+
+        .filter-group { margin-bottom: 18px; }
+        .filter-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .active-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: var(--gold-dim);
+            border: 1px solid var(--gold-border);
+            border-radius: 20px;
+            font-size: 0.78rem;
+            color: var(--gold);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .active-filter:hover { background: rgba(201,168,76,0.2); }
+        .active-filter .remove { opacity: 0.7; }
+
+        .sort-select {
+            padding: 7px 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-muted);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            outline: none;
+        }
+        .sort-select option { background: var(--surface-2); }
+
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+        }
+        .no-results .icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.4; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container navbar">
+        <a href="index.html" class="logo"><span class="logo-icon">📚</span> BankAcademia</a>
+        <div class="nav-links">
+            <a href="documents.html" class="text-gold">Catalogue</a>
+
+            <div class="guest-only" style="display:flex;gap:8px;">
+                <a href="login.html" class="btn btn-ghost btn-sm">Connexion</a>
+                <a href="register.html" class="btn btn-primary btn-sm">Inscription</a>
+            </div>
+            <div class="user-only" style="display:none;gap:8px;align-items:center;flex:1;">
+                <a href="upload.html" class="btn btn-primary btn-sm">+ Partager</a>
+                <a href="dashboard.html" style="font-size:.88rem;color:var(--text-muted);">Mon Espace</a>
+                <a href="admin.html" class="admin-only btn btn-ghost btn-sm" style="display:none;">⚙ Admin</a>
+                <a href="#" id="logout-btn" class="text-muted text-sm" style="padding:6px 10px;">Déconnexion</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="page-hero">
+    <div class="container">
+        <h1>Catalogue <span class="display-italic">de ressources</span></h1>
+        <p class="text-muted" style="font-size:.95rem;">Explorez, filtrez et téléchargez des milliers de documents validés.</p>
+    </div>
+</div>
+
+<main class="container catalogue-layout mb-4">
+
+    <!-- ── Sidebar Filtres ── -->
+    <aside class="filter-sidebar">
+        <h3>Filtres</h3>
+
+        <div class="filter-group">
+            <label>Recherche</label>
+            <input type="text" id="search-input" class="form-control" placeholder="Mot-clé…">
+        </div>
+
+        <div class="filter-group">
+            <label>Type de document</label>
+            <select id="filter-type" class="form-control">
+                <option value="">Tous les types</option>
+                <option value="Sujet">📋 Sujet d'examen</option>
+                <option value="Corrigé">✅ Corrigé</option>
+                <option value="Cours">📖 Cours / Résumé</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Niveau</label>
+            <select id="filter-level" class="form-control">
+                <option value="">Tous les niveaux</option>
+                <option value="L1">Licence 1</option>
+                <option value="L2">Licence 2</option>
+                <option value="L3">Licence 3</option>
+                <option value="Master 1">Master 1</option>
+                <option value="Master 2">Master 2</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Matière</label>
+            <select id="filter-subject" class="form-control">
+                <option value="">Toutes les matières</option>
+            </select>
+        </div>
+
+        <button onclick="applyFilters()" class="btn btn-primary" style="width:100%;margin-bottom:10px;">Appliquer</button>
+        <button onclick="resetFilters()" class="btn btn-ghost" style="width:100%;">Réinitialiser</button>
+    </aside>
+
+    <!-- ── Résultats ── -->
+    <section>
+        <div class="results-header">
+            <p class="results-count"><span id="results-count">0</span> document(s) trouvé(s)</p>
+            <select class="sort-select" id="sort-select" onchange="applyFilters()">
+                <option value="date">Plus récents</option>
+                <option value="downloads">Plus téléchargés</option>
+                <option value="rating">Mieux notés</option>
+            </select>
+        </div>
+
+        <div id="active-filters" class="active-filters"></div>
+
+        <div id="documents-grid" class="grid grid-3"></div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="container footer-inner">
+        <span class="footer-logo">📚 BankAcademia</span>
+        <div class="footer-links">
+            <a href="index.html">Accueil</a>
+            <a href="upload.html">Contribuer</a>
+        </div>
+        <span class="text-muted text-sm">&copy; 2026 BankAcademia</span>
+    </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Populate subjects
+        const subjects = [...new Set(getDocs().filter(d=>d.status==='approved').map(d=>d.subject))].sort();
+        const sel = document.getElementById('filter-subject');
+        subjects.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const q = urlParams.get('q');
+        if (q) document.getElementById('search-input').value = q;
+
+        // Live search
+        document.getElementById('search-input').addEventListener('input', applyFilters);
+        document.getElementById('filter-type').addEventListener('change', applyFilters);
+        document.getElementById('filter-level').addEventListener('change', applyFilters);
+        document.getElementById('filter-subject').addEventListener('change', applyFilters);
+
+        applyFilters();
+    });
+
+    function applyFilters() {
+        const search  = document.getElementById('search-input').value.toLowerCase().trim();
+        const type    = document.getElementById('filter-type').value;
+        const level   = document.getElementById('filter-level').value;
+        const subject = document.getElementById('filter-subject').value;
+        const sort    = document.getElementById('sort-select').value;
+
+        let docs = getDocs().filter(d => d.status === 'approved');
+        if (search)  docs = docs.filter(d => d.title.toLowerCase().includes(search) || d.subject.toLowerCase().includes(search));
+        if (type)    docs = docs.filter(d => d.type === type);
+        if (level)   docs = docs.filter(d => d.level === level);
+        if (subject) docs = docs.filter(d => d.subject === subject);
+
+        if (sort === 'downloads') docs.sort((a,b) => b.downloads - a.downloads);
+        else if (sort === 'rating') docs.sort((a,b) => b.rating - a.rating);
+        else docs.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+        document.getElementById('results-count').textContent = docs.length;
+
+        // Active filter pills
+        const pills = [];
+        if (search)  pills.push({ label: `"${search}"`, clear: () => { document.getElementById('search-input').value = ''; applyFilters(); } });
+        if (type)    pills.push({ label: type, clear: () => { document.getElementById('filter-type').value = ''; applyFilters(); } });
+        if (level)   pills.push({ label: level, clear: () => { document.getElementById('filter-level').value = ''; applyFilters(); } });
+        if (subject) pills.push({ label: subject, clear: () => { document.getElementById('filter-subject').value = ''; applyFilters(); } });
+        
+        const af = document.getElementById('active-filters');
+        af.innerHTML = '';
+        pills.forEach((p, i) => {
+            const pill = document.createElement('span');
+            pill.className = 'active-filter';
+            pill.innerHTML = `${p.label} <span class="remove">✕</span>`;
+            pill.addEventListener('click', p.clear);
+            af.appendChild(pill);
+        });
+
+        const grid = document.getElementById('documents-grid');
+        if (docs.length === 0) {
+            grid.innerHTML = `<div class="no-results"><div class="icon">🔍</div><h3 class="mb-1">Aucun résultat</h3><p class="text-muted">Essayez de modifier vos filtres.</p></div>`;
+        } else {
+            grid.innerHTML = docs.map(createDocCard).join('');
+        }
+    }
+
+    function resetFilters() {
+        document.getElementById('search-input').value = '';
+        document.getElementById('filter-type').value = '';
+        document.getElementById('filter-level').value = '';
+        document.getElementById('filter-subject').value = '';
+        applyFilters();
+    }
+</script>
+</body>
+</html>

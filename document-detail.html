@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document — BankAcademia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 20px 0 10px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+        .breadcrumb a { color: var(--text-muted); }
+        .breadcrumb a:hover { color: var(--gold); }
+        .breadcrumb span { color: var(--text-faint); }
+
+        .doc-title-area { padding: 16px 0 30px; }
+        .doc-title-area h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); margin-bottom: 14px; }
+
+        .star-interactive span {
+            cursor: pointer;
+            transition: color 0.1s;
+            font-size: 1.6rem;
+        }
+        .star-interactive span:hover { color: var(--gold-light); }
+
+        .comment-form { margin-bottom: 24px; }
+
+        .download-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border-radius: var(--radius);
+        }
+        .download-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(201,168,76,0.35); }
+
+        .related-docs { margin-top: 20px; }
+        .related-doc-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+            transition: border-color 0.2s;
+        }
+        .related-doc-link:hover { border-color: var(--gold-border); }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container navbar">
+        <a href="index.html" class="logo"><span class="logo-icon">📚</span> BankAcademia</a>
+        <div class="nav-links">
+            <a href="documents.html">Catalogue</a>
+            <div class="guest-only" style="display:flex;gap:8px;">
+                <a href="login.html" class="btn btn-ghost btn-sm">Connexion</a>
+            </div>
+            <div class="user-only" style="display:none;gap:8px;align-items:center;">
+                <a href="dashboard.html" style="font-size:.88rem;color:var(--text-muted);">Mon Espace</a>
+                <a href="#" id="logout-btn" class="text-muted text-sm" style="padding:6px 10px;">Déconnexion</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="index.html">Accueil</a><span>/</span>
+        <a href="documents.html">Catalogue</a><span>/</span>
+        <span id="bc-title" style="color:var(--text-muted);">Document</span>
+    </nav>
+</div>
+
+<main class="container mb-4" id="main-content">
+    <p class="text-muted">Chargement…</p>
+</main>
+
+<footer>
+    <div class="container footer-inner">
+        <span class="footer-logo">📚 BankAcademia</span>
+        <span class="text-muted text-sm">&copy; 2026 BankAcademia</span>
+    </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+    function starsRow(rating) {
+        if (!rating) return '<span class="text-muted text-sm">Non noté</span>';
+        return `<span class="star-rating">${'★'.repeat(Math.round(rating))}${'☆'.repeat(5-Math.round(rating))}</span> <span class="text-sm text-muted">(${rating}/5)</span>`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const id = parseInt(new URLSearchParams(window.location.search).get('id'));
+        if (!id) { window.location.href = 'documents.html'; return; }
+
+        const doc = getDocs().find(d => d.id === id);
+        if (!doc) {
+            document.getElementById('main-content').innerHTML = '<div class="empty-state"><div class="empty-icon">❓</div><h3>Document introuvable</h3><p><a href="documents.html" class="text-gold">Retour au catalogue</a></p></div>';
+            return;
+        }
+
+        document.title = `${doc.title} — BankAcademia`;
+        document.getElementById('bc-title').textContent = doc.title;
+
+        const author = getUsers().find(u => u.id === doc.authorId);
+        const authorName = author ? author.name : 'Utilisateur inconnu';
+        const authorInitial = authorName[0];
+        const icon = { 'Sujet':'📋', 'Corrigé':'✅', 'Cours':'📖' }[doc.type] || '📄';
+
+        // Related docs
+        const related = getDocs().filter(d => d.status==='approved' && d.id !== id && (d.subject === doc.subject || d.level === doc.level)).slice(0,3);
+
+        document.getElementById('main-content').innerHTML = `
+        <div class="doc-title-area">
+            <div class="doc-tags mb-2">
+                <span class="tag">${doc.subject}</span>
+                <span class="tag">${doc.level}</span>
+                <span class="tag">${doc.type}</span>
+                ${doc.status !== 'approved' ? '<span class="badge badge-pending">En attente</span>' : ''}
+            </div>
+            <h1>${icon} ${doc.title}</h1>
+            <p class="text-muted text-sm">Année ${doc.year} · Ajouté le ${doc.date} · ${doc.downloads} téléchargements</p>
+        </div>
+
+        <div class="detail-layout">
+            <!-- Colonne gauche -->
+            <div>
+                <div class="preview-box mb-3">
+                    <div class="preview-icon">📄</div>
+                    <p>Aperçu non disponible<br><span class="text-xs">Téléchargez pour consulter le document</span></p>
+                </div>
+
+                <!-- Commentaires -->
+                <div class="comments-section">
+                    <h3 class="mb-3">Commentaires &amp; entraide</h3>
+                    <div class="comment-form">
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <textarea class="form-control" rows="3" placeholder="Posez une question ou remerciez l'auteur…" id="comment-input"></textarea>
+                        </div>
+                        <button onclick="postComment()" class="btn btn-outline btn-sm">Envoyer le commentaire</button>
+                    </div>
+                    <div id="comments-list">
+                        <div class="comment">
+                            <div class="comment-author">
+                                <div class="comment-avatar">A</div>
+                                <div>
+                                    <strong style="font-size:.9rem;">Alice (L1)</strong>
+                                    <span class="text-muted text-xs" style="margin-left:8px;">il y a 2 jours</span>
+                                </div>
+                            </div>
+                            <p class="text-sm">Super corrigé, merci beaucoup ! Très clair pour la question 3. 🙌</p>
+                        </div>
+                        <div class="comment">
+                            <div class="comment-author">
+                                <div class="comment-avatar" style="background:var(--surface-3);">M</div>
+                                <div>
+                                    <strong style="font-size:.9rem;">Marc (L2)</strong>
+                                    <span class="text-muted text-xs" style="margin-left:8px;">il y a 5 jours</span>
+                                </div>
+                            </div>
+                            <p class="text-sm">Document très complet, je l'ai utilisé pour réviser mon partiel.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colonne droite -->
+            <div>
+                <div class="info-card mb-3">
+                    <h3>Télécharger</h3>
+                    <button onclick="downloadDoc(${doc.id})" class="btn btn-primary download-btn">
+                        📥 Télécharger le document
+                    </button>
+                    <p class="text-center text-xs text-muted mt-2">Connexion requise pour télécharger</p>
+                </div>
+
+                <div class="info-card mb-3">
+                    <h3>Informations</h3>
+                    <ul class="info-list">
+                        <li><span class="key">Auteur</span><span class="val">${authorName}</span></li>
+                        <li><span class="key">Type</span><span class="val">${icon} ${doc.type}</span></li>
+                        <li><span class="key">Niveau</span><span class="val">${doc.level}</span></li>
+                        <li><span class="key">Année</span><span class="val">${doc.year}</span></li>
+                        <li><span class="key">Téléchargements</span><span class="val">${doc.downloads}</span></li>
+                        <li><span class="key">Note</span><span class="val">${starsRow(doc.rating)}</span></li>
+                    </ul>
+                </div>
+
+                <div class="info-card mb-3">
+                    <h3>Évaluer ce document</h3>
+                    <div class="star-interactive text-center mt-2" id="star-rating">
+                        <span data-v="1">☆</span>
+                        <span data-v="2">☆</span>
+                        <span data-v="3">☆</span>
+                        <span data-v="4">☆</span>
+                        <span data-v="5">☆</span>
+                    </div>
+                    <p class="text-center text-xs text-muted mt-2" id="rating-msg">Cliquez pour noter</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>Signaler</h3>
+                    <button onclick="reportDoc()" class="btn btn-danger btn-sm" style="width:100%;">
+                        🚩 Signaler une erreur
+                    </button>
+                </div>
+
+                ${related.length > 0 ? `
+                <div class="related-docs mt-3">
+                    <h4 class="text-gold text-xs mb-2" style="text-transform:uppercase;letter-spacing:.07em;font-family:'Outfit',sans-serif;font-weight:700;">Documents similaires</h4>
+                    ${related.map(r => `
+                        <a href="document-detail.html?id=${r.id}" class="related-doc-link">
+                            <span>${{Sujet:'📋',Corrigé:'✅',Cours:'📖'}[r.type]||'📄'}</span>
+                            <div>
+                                <div style="font-weight:600;font-size:.88rem;">${r.title}</div>
+                                <div class="text-xs text-muted">${r.level} · ${r.year}</div>
+                            </div>
+                        </a>
+                    `).join('')}
+                </div>` : ''}
+            </div>
+        </div>
+        `;
+
+        // Star rating interactivity
+        const stars = document.querySelectorAll('#star-rating span');
+        stars.forEach(s => {
+            s.addEventListener('mouseenter', () => {
+                const v = +s.dataset.v;
+                stars.forEach(st => st.textContent = +st.dataset.v <= v ? '★' : '☆');
+            });
+            s.addEventListener('mouseleave', () => {
+                stars.forEach(st => st.textContent = '☆');
+            });
+            s.addEventListener('click', () => {
+                const v = +s.dataset.v;
+                if (!getCurrentUser()) { showToast('Connectez-vous pour noter', true); return; }
+                stars.forEach(st => st.textContent = +st.dataset.v <= v ? '★' : '☆');
+                stars.forEach(st => st.style.color = 'var(--gold)');
+                document.getElementById('rating-msg').textContent = `Vous avez noté ${v}/5 — Merci !`;
+                showToast(`Note de ${v}/5 enregistrée !`);
+            });
+        });
+    });
+
+    function postComment() {
+        const input = document.getElementById('comment-input');
+        const text = input.value.trim();
+        if (!text) return;
+        const user = getCurrentUser();
+        if (!user) { showToast('Connectez-vous pour commenter', true); return; }
+        const list = document.getElementById('comments-list');
+        const div = document.createElement('div');
+        div.className = 'comment animate-in';
+        div.innerHTML = `
+            <div class="comment-author">
+                <div class="comment-avatar">${user.name[0]}</div>
+                <div><strong style="font-size:.9rem;">${user.name}</strong>
+                <span class="text-muted text-xs" style="margin-left:8px;">à l'instant</span></div>
+            </div>
+            <p class="text-sm">${text}</p>
+        `;
+        list.prepend(div);
+        input.value = '';
+        showToast('Commentaire ajouté !');
+    }
+
+    function reportDoc() {
+        if (!getCurrentUser()) { showToast('Connectez-vous pour signaler', true); return; }
+        showToast('Document signalé aux modérateurs.');
+    }
+</script>
+</body>
+</html>

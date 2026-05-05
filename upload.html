@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partager un Document — BankAcademia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .upload-page {
+            min-height: calc(100vh - 73px);
+            padding: 48px 24px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            position: relative;
+        }
+        .upload-page::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201,168,76,0.05), transparent);
+            pointer-events: none;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 28px;
+            max-width: 920px;
+            width: 100%;
+        }
+
+        .upload-card {
+            background: var(--surface);
+            border: 1px solid var(--gold-border);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .upload-card h2 { margin-bottom: 6px; }
+        .upload-card > p { color: var(--text-muted); font-size: .9rem; margin-bottom: 28px; }
+
+        .grid-cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        .dropzone {
+            border: 2px dashed var(--gold-border);
+            border-radius: var(--radius-lg);
+            background: var(--gold-dim);
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            position: relative;
+        }
+        .dropzone:hover, .dropzone.drag-over {
+            border-color: var(--gold);
+            background: rgba(201,168,76,0.15);
+        }
+        .dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+        .dropzone .dz-icon { font-size: 2.5rem; margin-bottom: 10px; opacity: 0.7; }
+        .dropzone .dz-label { font-weight: 600; color: var(--gold); margin-bottom: 4px; }
+        .dropzone .dz-sub { font-size: .8rem; color: var(--text-muted); }
+        .dropzone .dz-file { display: none; align-items: center; gap: 10px; font-weight: 600; color: var(--success); }
+        .dropzone.has-file .dz-default { display: none; }
+        .dropzone.has-file .dz-file { display: flex; justify-content: center; }
+
+        /* Steps sidebar */
+        .steps-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            align-self: start;
+            position: sticky;
+            top: 90px;
+        }
+        .steps-card h4 {
+            font-size: .8rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--gold);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .step {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .step-num {
+            width: 28px; height: 28px;
+            background: var(--gold-dim);
+            border: 1.5px solid var(--gold-border);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .82rem;
+            font-weight: 700;
+            color: var(--gold);
+            flex-shrink: 0;
+        }
+        .step-body { font-size: .85rem; }
+        .step-body strong { display: block; margin-bottom: 3px; font-weight: 600; }
+        .step-body p { color: var(--text-muted); line-height: 1.55; }
+
+        .progress-wrap {
+            display: none;
+            margin-top: 16px;
+        }
+        .progress-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--gold);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        @media (max-width: 768px) { .upload-grid { grid-template-columns: 1fr; } .grid-cols-2 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container navbar">
+        <a href="index.html" class="logo"><span class="logo-icon">📚</span> BankAcademia</a>
+        <div class="nav-links">
+            <a href="documents.html">Catalogue</a>
+            <a href="dashboard.html" style="color:var(--text-muted);font-size:.88rem;">
+                Mon Espace (<span class="user-name-display"></span>)
+            </a>
+            <a href="#" id="logout-btn" class="text-muted text-sm" style="padding:6px 10px;">Déconnexion</a>
+        </div>
+    </div>
+</header>
+
+<div class="upload-page">
+    <div class="upload-grid">
+
+        <!-- Main Form -->
+        <div class="upload-card">
+            <h2>Partager un <span class="display-italic">document</span></h2>
+            <p>Contribuez à la communauté en partageant vos examens, corrigés ou fiches de révision.</p>
+
+            <form id="upload-form">
+                <div class="form-group">
+                    <label for="title">Titre du document *</label>
+                    <input type="text" id="title" class="form-control" required placeholder="Ex : Partiel de Microéconomie 2022">
+                </div>
+
+                <div class="grid-cols-2">
+                    <div class="form-group">
+                        <label for="subject">Matière *</label>
+                        <input type="text" id="subject" class="form-control" required placeholder="Ex : Économie">
+                    </div>
+                    <div class="form-group">
+                        <label for="type">Type de document *</label>
+                        <select id="type" class="form-control" required>
+                            <option value="">Sélectionnez…</option>
+                            <option value="Sujet">📋 Sujet d'examen / TD</option>
+                            <option value="Corrigé">✅ Corrigé</option>
+                            <option value="Cours">📖 Cours / Fiche</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-cols-2">
+                    <div class="form-group">
+                        <label for="level">Niveau *</label>
+                        <select id="level" class="form-control" required>
+                            <option value="L1">Licence 1</option>
+                            <option value="L2">Licence 2</option>
+                            <option value="L3">Licence 3</option>
+                            <option value="Master 1">Master 1</option>
+                            <option value="Master 2">Master 2</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="year">Année académique *</label>
+                        <select id="year" class="form-control" required>
+                            <option value="2023-2024">2023-2024</option>
+                            <option value="2022-2023">2022-2023</option>
+                            <option value="2021-2022">2021-2022</option>
+                            <option value="2020-2021">2020-2021</option>
+                            <option value="Archives">Archives anciennes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Fichier PDF (max 5 Mo) *</label>
+                    <div class="dropzone" id="dropzone">
+                        <input type="file" id="file" accept=".pdf" required>
+                        <div class="dz-default">
+                            <div class="dz-icon">📄</div>
+                            <div class="dz-label">Glissez votre PDF ici</div>
+                            <div class="dz-sub">ou cliquez pour sélectionner un fichier</div>
+                        </div>
+                        <div class="dz-file">
+                            <span>✅</span>
+                            <span id="file-name">Fichier sélectionné</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-wrap" id="progress-wrap">
+                    <p class="text-sm text-muted">Envoi en cours…</p>
+                    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:8px;" id="submit-btn">
+                    🚀 Soumettre le document
+                </button>
+                <p class="text-center text-xs text-muted mt-2">
+                    Votre document sera examiné par un modérateur avant publication.
+                </p>
+            </form>
+        </div>
+
+        <!-- Steps sidebar -->
+        <div class="steps-card">
+            <h4>Comment ça marche ?</h4>
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                    <strong>Remplissez le formulaire</strong>
+                    <p>Décrivez votre document avec précision pour aider les autres étudiants à le trouver.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                    <strong>Soumettez pour validation</strong>
+                    <p>Nos modérateurs vérifient que le contenu est approprié et de qualité.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                    <strong>Publication</strong>
+                    <p>Une fois validé, votre document est accessible à toute la communauté.</p>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div style="background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:var(--radius);padding:14px;">
+                <p class="text-xs text-muted" style="line-height:1.65;">
+                    ⚠ Assurez-vous d'avoir le droit de partager ce document. Ne partagez pas de contenu protégé sans autorisation.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="data.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const user = requireAuth();
+        if (!user) return;
+
+        // Dropzone feedback
+        const dz = document.getElementById('dropzone');
+        const fileInput = document.getElementById('file');
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files[0]) {
+                dz.classList.add('has-file');
+                document.getElementById('file-name').textContent = fileInput.files[0].name;
+            }
+        });
+
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+        dz.addEventListener('drop', e => {
+            e.preventDefault();
+            dz.classList.remove('drag-over');
+            if (e.dataTransfer.files[0]) {
+                fileInput.files = e.dataTransfer.files;
+                dz.classList.add('has-file');
+                document.getElementById('file-name').textContent = e.dataTransfer.files[0].name;
+            }
+        });
+
+        document.getElementById('upload-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Envoi en cours…';
+
+            // Progress animation
+            const pw = document.getElementById('progress-wrap');
+            const pf = document.getElementById('progress-fill');
+            pw.style.display = 'block';
+            let pct = 0;
+            const interval = setInterval(() => {
+                pct += Math.random() * 25;
+                if (pct > 90) pct = 90;
+                pf.style.width = pct + '%';
+            }, 200);
+
+            setTimeout(() => {
+                clearInterval(interval);
+                pf.style.width = '100%';
+
+                const newDoc = {
+                    id: Date.now(),
+                    title:    document.getElementById('title').value,
+                    subject:  document.getElementById('subject').value,
+                    type:     document.getElementById('type').value,
+                    level:    document.getElementById('level').value,
+                    year:     document.getElementById('year').value,
+                    authorId: user.id,
+                    status:   'pending',
+                    downloads: 0,
+                    rating:   0,
+                    date:     new Date().toISOString().split('T')[0]
+                };
+                const docs = getDocs();
+                docs.push(newDoc);
+                saveDocs(docs);
+
+                showToast('Document soumis avec succès ! En attente de validation. 🎉');
+                setTimeout(() => window.location.href = 'dashboard.html', 1800);
+            }, 1800);
+        });
+    });
+</script>
+</body>
+</html>

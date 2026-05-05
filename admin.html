@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration — BankAcademia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-layout { display: grid; grid-template-columns: 240px 1fr; gap: 28px; padding: 32px 0 48px; }
+
+        .admin-nav {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            align-self: start;
+            position: sticky;
+            top: 90px;
+        }
+        .admin-nav-header {
+            padding: 18px 20px;
+            background: rgba(248,113,113,0.06);
+            border-bottom: 1px solid rgba(248,113,113,0.15);
+        }
+        .admin-nav-header p { font-size: .75rem; color: var(--danger); font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+        .admin-nav-header h3 { font-size: 1.1rem; margin-top: 2px; }
+
+        .admin-nav nav a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 20px;
+            font-size: .9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-left: 3px solid transparent;
+            transition: all .2s;
+        }
+        .admin-nav nav a:hover { color: var(--text); background: var(--surface-2); }
+        .admin-nav nav a.active { color: var(--danger); border-left-color: var(--danger); background: var(--danger-bg); }
+
+        /* Overview cards */
+        .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 28px; }
+        .ov-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            transition: border-color .2s;
+        }
+        .ov-card:hover { border-color: var(--gold-border); }
+        .ov-card .ov-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+        .ov-card .ov-label { font-size: .78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+
+        /* Panel cards */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .panel-header h3 { font-size: 1.1rem; }
+        .panel-header .count {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border: 1px solid rgba(251,191,36,.3);
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .doc-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 10px;
+            transition: border-color .2s;
+        }
+        .doc-row:hover { border-color: var(--gold-border); }
+        .doc-icon-box {
+            width: 42px; height: 42px;
+            background: var(--gold-dim);
+            border: 1px solid var(--gold-border);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        .doc-row-info { flex: 1; min-width: 0; }
+        .doc-row-info h4 {
+            font-size: .95rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+        .doc-row-info p { font-size: .8rem; color: var(--text-muted); }
+        .doc-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+        /* Users table */
+        .user-avatar-sm {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--gold), #8b6914);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .8rem; font-weight: 700;
+            color: #080810;
+        }
+        .role-badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: .75rem;
+            font-weight: 700;
+        }
+        .role-admin { background: var(--danger-bg); color: var(--danger); }
+        .role-member { background: var(--gold-dim); color: var(--gold); }
+
+        @media (max-width: 900px) { .admin-layout { grid-template-columns: 1fr; } .admin-nav { position: static; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container navbar">
+        <a href="index.html" class="logo"><span class="logo-icon">📚</span> BankAcademia</a>
+        <div class="nav-links">
+            <a href="index.html" style="color:var(--text-muted);font-size:.88rem;">← Retour au site</a>
+            <span class="badge badge-rejected" style="font-size:.75rem;">Panel Admin</span>
+            <a href="#" id="logout-btn" class="text-muted text-sm" style="padding:6px 10px;">Déconnexion</a>
+        </div>
+    </div>
+</header>
+
+<main class="container admin-layout">
+
+    <!-- ── Admin Sidebar ── -->
+    <aside class="admin-nav">
+        <div class="admin-nav-header">
+            <p>⚙ Administration</p>
+            <h3>Panneau Admin</h3>
+        </div>
+        <nav>
+            <a href="#section-pending" class="active">📋 Modération</a>
+            <a href="#section-users">👥 Utilisateurs</a>
+            <a href="#section-docs">📚 Tous les docs</a>
+            <a href="#section-stats">📊 Statistiques</a>
+        </nav>
+    </aside>
+
+    <!-- ── Content ── -->
+    <div>
+
+        <!-- Overview -->
+        <div class="overview-grid" id="overview-grid">
+            <!-- JS renders -->
+        </div>
+
+        <!-- ── Modération ── -->
+        <div class="panel" id="section-pending">
+            <div class="panel-header">
+                <div>
+                    <h3>Documents en attente</h3>
+                    <p class="text-xs text-muted mt-1">Validez ou refusez les soumissions.</p>
+                </div>
+                <span class="count" id="pending-count">0 en attente</span>
+            </div>
+            <div id="pending-list"></div>
+        </div>
+
+        <!-- ── Utilisateurs ── -->
+        <div class="panel" id="section-users">
+            <div class="panel-header">
+                <h3>👥 Gestion des utilisateurs</h3>
+            </div>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Utilisateur</th>
+                            <th>Email</th>
+                            <th>Rôle</th>
+                            <th>Documents</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ── Tous les docs ── -->
+        <div class="panel" id="section-docs">
+            <div class="panel-header">
+                <h3>📚 Tous les documents</h3>
+            </div>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Titre</th>
+                            <th>Matière</th>
+                            <th>Niveau</th>
+                            <th>Statut</th>
+                            <th>⬇</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="all-docs-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ── Stats ── -->
+        <div class="panel" id="section-stats">
+            <div class="panel-header"><h3>📊 Statistiques globales</h3></div>
+            <div id="stats-content"></div>
+        </div>
+
+    </div>
+</main>
+
+<footer>
+    <div class="container footer-inner">
+        <span class="footer-logo">📚 BankAcademia — Admin</span>
+        <span class="text-muted text-sm">&copy; 2026 BankAcademia</span>
+    </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+    const typeIcon = { 'Sujet':'📋', 'Corrigé':'✅', 'Cours':'📖' };
+    const statusBadge = {
+        approved: '<span class="badge badge-approved">Validé</span>',
+        pending:  '<span class="badge badge-pending">En attente</span>',
+        rejected: '<span class="badge badge-rejected">Refusé</span>'
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const user = requireAuth('admin');
+        if (!user) return;
+        renderAll();
+    });
+
+    function renderAll() {
+        const docs  = getDocs();
+        const users = getUsers();
+        const pending = docs.filter(d => d.status === 'pending');
+        const approved = docs.filter(d => d.status === 'approved');
+        const totalDl = docs.reduce((a,d) => a + d.downloads, 0);
+
+        // Overview
+        document.getElementById('overview-grid').innerHTML = `
+            <div class="ov-card"><div class="ov-num" style="color:var(--warning)">${pending.length}</div><div class="ov-label">En attente</div></div>
+            <div class="ov-card"><div class="ov-num" style="color:var(--success)">${approved.length}</div><div class="ov-label">Validés</div></div>
+            <div class="ov-card"><div class="ov-num" style="color:var(--gold)">${docs.length}</div><div class="ov-label">Total docs</div></div>
+            <div class="ov-card"><div class="ov-num" style="color:var(--text)">${users.length}</div><div class="ov-label">Membres</div></div>
+            <div class="ov-card"><div class="ov-num" style="color:var(--gold-light)">${totalDl}</div><div class="ov-label">Téléchargements</div></div>
+        `;
+
+        // Pending count badge
+        document.getElementById('pending-count').textContent = pending.length + ' en attente';
+
+        // Pending list
+        const pl = document.getElementById('pending-list');
+        if (pending.length === 0) {
+            pl.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><p>Aucun document en attente. Tout est à jour !</p></div>`;
+        } else {
+            pl.innerHTML = pending.map(doc => {
+                const author = users.find(u => u.id === doc.authorId);
+                const authorName = author ? author.name : 'Inconnu';
+                return `
+                <div class="doc-row">
+                    <div class="doc-icon-box">${typeIcon[doc.type]||'📄'}</div>
+                    <div class="doc-row-info">
+                        <h4>${doc.title}</h4>
+                        <p>Par <strong>${authorName}</strong> · <span class="tag" style="font-size:.72rem;">${doc.subject}</span> · <span class="tag" style="font-size:.72rem;">${doc.level}</span> · ${doc.date}</p>
+                    </div>
+                    <div class="doc-actions">
+                        <button onclick="updateStatus(${doc.id},'approved')" class="btn btn-success btn-sm">✓ Valider</button>
+                        <button onclick="updateStatus(${doc.id},'rejected')" class="btn btn-danger btn-sm">✕ Refuser</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // Users table
+        document.getElementById('users-table').innerHTML = users.map(u => {
+            const userDocs = docs.filter(d => d.authorId === u.id).length;
+            return `
+            <tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div class="user-avatar-sm">${u.name[0]}</div>
+                        <span style="font-weight:600;">${u.name}</span>
+                    </div>
+                </td>
+                <td class="text-muted text-sm">${u.email}</td>
+                <td><span class="role-badge role-${u.role}">${u.role === 'admin' ? '⚙ Admin' : '👤 Membre'}</span></td>
+                <td><strong>${userDocs}</strong> document${userDocs !== 1 ? 's' : ''}</td>
+            </tr>`;
+        }).join('');
+
+        // All docs table
+        document.getElementById('all-docs-table').innerHTML = docs.map(doc => {
+            const author = users.find(u => u.id === doc.authorId);
+            return `
+            <tr>
+                <td>
+                    <a href="document-detail.html?id=${doc.id}" class="text-gold" style="font-weight:600;">${doc.title}</a>
+                    <div class="text-xs text-muted">par ${author ? author.name : 'Inconnu'}</div>
+                </td>
+                <td class="text-sm">${doc.subject}</td>
+                <td class="text-sm">${doc.level}</td>
+                <td>${statusBadge[doc.status]}</td>
+                <td class="text-sm"><strong>${doc.downloads}</strong></td>
+                <td>
+                    <div class="action-group">
+                        ${doc.status !== 'approved' ? `<button onclick="updateStatus(${doc.id},'approved')" class="btn btn-success btn-sm">Valider</button>` : ''}
+                        ${doc.status !== 'rejected' ? `<button onclick="updateStatus(${doc.id},'rejected')" class="btn btn-danger btn-sm">Refuser</button>` : ''}
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+
+        // Stats
+        const bySubject = {};
+        docs.filter(d => d.status==='approved').forEach(d => { bySubject[d.subject] = (bySubject[d.subject]||0) + 1; });
+        const sortedSubjects = Object.entries(bySubject).sort((a,b) => b[1]-a[1]);
+        document.getElementById('stats-content').innerHTML = `
+            <h4 class="text-gold text-xs mb-3" style="text-transform:uppercase;letter-spacing:.07em;font-family:'Outfit',sans-serif;font-weight:700;">
+                Documents par matière
+            </h4>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                ${sortedSubjects.map(([subj, count]) => {
+                    const pct = Math.round((count / approved.length) * 100);
+                    return `
+                    <div>
+                        <div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:5px;">
+                            <span>${subj}</span>
+                            <span class="text-muted">${count} doc${count>1?'s':''} (${pct}%)</span>
+                        </div>
+                        <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
+                            <div style="height:100%;width:${pct}%;background:var(--gold);border-radius:3px;transition:width .6s;"></div>
+                        </div>
+                    </div>`;
+                }).join('')}
+            </div>
+        `;
+    }
+
+    function updateStatus(docId, newStatus) {
+        const docs = getDocs();
+        const idx = docs.findIndex(d => d.id === docId);
+        if (idx > -1) {
+            docs[idx].status = newStatus;
+            saveDocs(docs);
+            const label = newStatus === 'approved' ? 'validé ✓' : 'refusé ✕';
+            showToast(`Document ${label} avec succès.`);
+            renderAll();
+        }
+    }
+</script>
+</body>
+</html>
